@@ -16,7 +16,7 @@ jobs:
       - run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
           url=$(curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/${{ github.repository }}/issues | grep -oE 'https://github.com/user-attachments/assets/[A-Za-z0-9-]+' | head -1)
-          test -n "$url"
+          if [ -z "$url" ]; then echo "No logo, skipping"; exit 0; fi
           curl -fsSL "$url" -o source
           mkdir -p assets
           convert source -resize '1024x1024!' -alpha set -fuzz 12% -fill none -draw 'color 0,0 floodfill' -draw 'color 1023,0 floodfill' -draw 'color 0,1023 floodfill' -draw 'color 1023,1023 floodfill' assets/logo.png
